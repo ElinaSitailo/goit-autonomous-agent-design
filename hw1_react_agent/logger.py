@@ -113,4 +113,5 @@ class TrajectoryLogger:
             data["safety_demos"] = summaries
         with open(filepath, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
-        print(f"Траєкторію успішно збережено у: {filepath} ({len(self.steps)} кроків)")
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        print(f"[{ts}] Траєкторію успішно збережено у: {filepath} ({len(self.steps)} кроків)")

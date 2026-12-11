@@ -42,7 +42,7 @@
       }
     ],
     "status": "success",
-    "elapsed_ms": 12,
+    "elapsed_ms": 7,
     "model": "simulated-react-travel-llm"
   },
   {
@@ -122,7 +122,7 @@
       }
     ],
     "status": "success",
-    "elapsed_ms": 7,
+    "elapsed_ms": 5,
     "model": "simulated-react-travel-llm"
   },
   {
@@ -226,7 +226,7 @@
       }
     ],
     "status": "success",
-    "elapsed_ms": 10,
+    "elapsed_ms": 8,
     "model": "simulated-react-travel-llm"
   }
 ]

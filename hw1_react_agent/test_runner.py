@@ -1,6 +1,7 @@
 """Запуск трьох доменних тест-кейсів і демонстрація трьох захисних механізмів."""
 
 import argparse
+from datetime import datetime
 import json
 import sys
 import time
@@ -111,6 +112,8 @@ def call_signature(name, args):
 
 def run_case(case, logger, *, use_provider=False):
     """Запускає сценарій і звіряє завершені tool calls з очікуванням."""
+    now_ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    print(f"[{now_ts}] Запуск тест-кейсу {case['id']} ({case['complexity']}): {case['query'][:60]}...")
     log_start = len(logger.steps)
     config = case.get("config") or SafetyConfig()
     app = build_travel_agent_graph(
@@ -188,12 +191,14 @@ def run_all_tests(*, use_provider=False):
     logger.save(str(output_dir / "trajectory.json"), summaries=safety_results)
     (output_dir / "test_results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    print("| ID | Складність | Кроків | Tool calls | Час, мс | Статус |")
-    print("|---|---|---:|---|---:|---|")
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    print(f"\n[{ts}] Підсумкова таблиця результатів тестування:")
+    print(f"[{ts}] | ID | Складність | Кроків | Tool calls | Час, мс | Статус |")
+    print(f"[{ts}] |---|---|---:|---|---:|---|")
     for record in [*results, *safety_results]:
         count = Counter(call["name"] for call in record["tool_calls"])
         label = ", ".join(f"{name} × {total}" if total > 1 else name for name, total in count.items())
-        print(f"| {record['test_id']} | {record['complexity']} | {record['steps']} | {label or '—'} | "
+        print(f"[{ts}] | {record['test_id']} | {record['complexity']} | {record['steps']} | {label or '—'} | "
               f"{record['elapsed_ms']} | {record['status']} |")
     return results, safety_results
 

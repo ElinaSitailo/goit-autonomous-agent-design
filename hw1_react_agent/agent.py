@@ -15,6 +15,7 @@
 import os
 import re
 import time
+from datetime import datetime
 from typing import TypedDict, Annotated, Literal, Optional, Any, List
 import operator
 
@@ -300,7 +301,8 @@ def build_travel_agent_graph(
             "ChatOllama": "Ollama",
             "SimulatedTravelAgentLLM": "Локальний симулятор",
         }.get(model_class, model_class)
-        print(f"LLM-провайдер — {provider} ({model_name})")
+        now_ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        print(f"[{now_ts}] LLM-провайдер — {provider} ({model_name})")
     system_message = SystemMessage(content=(
         "Ти туристичний асистент. Використовуй відповідні інструменти для погоди, пам'яток, "
         "транспорту та бюджету. Передавай міста, кількість днів, кількість осіб і категорії з запиту. "
@@ -494,9 +496,20 @@ if __name__ == "__main__":
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
-    print("═══════════════════════════════════════════════════════════════")
-    print(" Демонстраційний запуск ReAct-агента планування подорожей")
-    print("═══════════════════════════════════════════════════════════════\n")
+    def log_print(msg: str = "") -> None:
+        ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        if not msg:
+            print()
+            return
+        for line in str(msg).splitlines():
+            if line.strip():
+                print(f"[{ts}] {line}")
+            else:
+                print()
+
+    log_print("═══════════════════════════════════════════════════════════════")
+    log_print(" Демонстраційний запуск ReAct-агента планування подорожей")
+    log_print("═══════════════════════════════════════════════════════════════\n")
 
     parser = argparse.ArgumentParser(description="Туристичний ReAct-агент.")
     parser.add_argument("query", nargs="?", default="Яка погода у Львові на 2 дні та які культурні пам'ятки варто відвідати?")
@@ -504,7 +517,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     app = build_travel_agent_graph(force_simulator=args.simulator, log_provider=True)
     sample_query = args.query
-    print(f"Користувач: {sample_query}\n")
+    log_print(f"Користувач: {sample_query}\n")
 
     start_t = time.monotonic()
     result = app.invoke({
@@ -519,12 +532,12 @@ if __name__ == "__main__":
     elapsed_ms = int((time.monotonic() - start_t) * 1000)
     structured = result.get("structured_response") or {}
 
-    print("─── Результат виконання ReAct-циклу ───")
-    print(f"Кількість кроків графа: {result.get('step_count')}")
-    print(f"Час виконання: {elapsed_ms} мс")
-    print(f"Використані інструменти: {structured.get('tools_used', [])}")
-    print(f"Оцінка впевненості: {structured.get('confidence')}")
-    print(f"Джерела: {structured.get('sources', [])}")
-    print("\n[Фінальна відповідь агента]:")
-    print(structured.get("answer"))
-    print("\n═══════════════════════════════════════════════════════════════")
+    log_print("─── Результат виконання ReAct-циклу ───")
+    log_print(f"Кількість кроків графа: {result.get('step_count')}")
+    log_print(f"Час виконання: {elapsed_ms} мс")
+    log_print(f"Використані інструменти: {structured.get('tools_used', [])}")
+    log_print(f"Оцінка впевненості: {structured.get('confidence')}")
+    log_print(f"Джерела: {structured.get('sources', [])}")
+    log_print("\n[Фінальна відповідь агента]:")
+    log_print(structured.get("answer"))
+    log_print("\n═══════════════════════════════════════════════════════════════")
